@@ -1,0 +1,803 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Nhlanhla #27 & Beyond — 2027 Life & Uni OS</title>
+  <style>
+    :root {
+      --bg: #f6f4f0;
+      --surface: #ffffff;
+      --surface-soft: #efece6;
+      --text: #1f2421;
+      --muted: #6b726e;
+      --accent: #52796f;
+      --accent-soft: #dce5e1;
+      --border: #e0dcd3;
+      --danger: #c85a53;
+      --success: #3a7d5c;
+      --radius: 16px;
+      --shadow: 0 6px 20px rgba(0, 0, 0, 0.04);
+    }
+
+    [data-theme="blush"] {
+      --bg: #faf5f5;
+      --surface: #ffffff;
+      --surface-soft: #f4e8e8;
+      --text: #2b2124;
+      --muted: #7d6b70;
+      --accent: #b56576;
+      --accent-soft: #f2dce1;
+      --border: #eadada;
+    }
+
+    [data-theme="espresso"] {
+      --bg: #f5f0eb;
+      --surface: #fffdf9;
+      --surface-soft: #ebe3d9;
+      --text: #2c221e;
+      --muted: #7a6a60;
+      --accent: #7f5539;
+      --accent-soft: #e6d7cb;
+      --border: #dfd3c7;
+    }
+
+    [data-theme="lavender"] {
+      --bg: #f6f4fa;
+      --surface: #ffffff;
+      --surface-soft: #ece8f5;
+      --text: #231f2e;
+      --muted: #6e6880;
+      --accent: #6d597a;
+      --accent-soft: #e2dceb;
+      --border: #dfd9eb;
+    }
+
+    [data-theme="midnight"] {
+      --bg: #121417;
+      --surface: #1b1f24;
+      --surface-soft: #252a31;
+      --text: #f1f3f5;
+      --muted: #9aa1a9;
+      --accent: #84a98c;
+      --accent-soft: #26362e;
+      --border: #2e343d;
+      --shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { background: var(--bg); color: var(--text); min-height: 100vh; transition: all 0.25s ease; }
+
+    /* PIN Lock Screen */
+    #pin-screen {
+      position: fixed; inset: 0; background: var(--bg); z-index: 9999;
+      display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 20px;
+    }
+    .pin-card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 24px;
+      padding: 36px 28px; max-width: 360px; width: 100%; text-align: center; box-shadow: var(--shadow);
+    }
+    .pin-dots { display: flex; justify-content: center; gap: 14px; margin: 22px 0; }
+    .pin-dot { width: 14px; height: 14px; border-radius: 50%; border: 2px solid var(--accent); transition: 0.2s; }
+    .pin-dot.filled { background: var(--accent); }
+    .pin-pad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 12px; }
+    .pin-btn {
+      padding: 14px; font-size: 1.15rem; font-weight: 600; border-radius: 12px;
+      border: 1px solid var(--border); background: var(--surface-soft); color: var(--text); cursor: pointer;
+    }
+    .pin-btn:active { transform: scale(0.96); }
+
+    /* Layout */
+    .app-container { max-width: 1200px; margin: 0 auto; padding: 20px 16px 80px; display: none; }
+    header {
+      background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 20px 24px; margin-bottom: 20px; box-shadow: var(--shadow);
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 16px;
+    }
+    .brand h1 { font-size: 1.45rem; letter-spacing: -0.02em; }
+    .brand p { color: var(--muted); font-size: 0.9rem; margin-top: 4px; }
+    .header-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+    .theme-dots { display: flex; gap: 8px; }
+    .theme-dot { width: 22px; height: 22px; border-radius: 50%; cursor: pointer; border: 2px solid var(--surface); box-shadow: 0 0 0 1px var(--border); }
+
+    /* Navigation Tabs */
+    nav {
+      display: flex; gap: 8px; overflow-x: auto; padding-bottom: 8px; margin-bottom: 20px;
+      scrollbar-width: none;
+    }
+    nav::-webkit-scrollbar { display: none; }
+    .tab-btn {
+      padding: 10px 18px; border-radius: 999px; border: 1px solid var(--border);
+      background: var(--surface); color: var(--text); font-weight: 600; font-size: 0.9rem;
+      cursor: pointer; white-space: nowrap; transition: 0.2s;
+    }
+    .tab-btn.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+
+    /* Sections & Cards */
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 18px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 18px; }
+    .card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 20px; box-shadow: var(--shadow); margin-bottom: 18px;
+    }
+    .card-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; gap: 10px; }
+    .card-title { font-size: 1.05rem; font-weight: 700; }
+    .badge {
+      background: var(--accent-soft); color: var(--accent); padding: 4px 10px;
+      border-radius: 999px; font-size: 0.78rem; font-weight: 700;
+    }
+
+    /* Form Controls */
+    input, select, textarea {
+      width: 100%; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--border);
+      background: var(--bg); color: var(--text); font-size: 0.92rem; margin-bottom: 10px;
+    }
+    button.btn {
+      padding: 9px 14px; border-radius: 10px; border: none; background: var(--accent);
+      color: #fff; font-weight: 600; font-size: 0.88rem; cursor: pointer;
+    }
+    button.btn-soft {
+      padding: 8px 12px; border-radius: 10px; border: 1px solid var(--border);
+      background: var(--surface-soft); color: var(--text); font-weight: 600; font-size: 0.84rem; cursor: pointer;
+    }
+    button.btn-danger { background: transparent; color: var(--danger); border: none; cursor: pointer; font-weight: 700; }
+
+    /* Vision Board */
+    .vision-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 14px; }
+    .vision-item {
+      position: relative; border-radius: 14px; overflow: hidden; border: 1px solid var(--border);
+      background: var(--surface-soft); aspect-ratio: 4/5; display: flex; flex-direction: column;
+    }
+    .vision-item img { width: 100%; height: 100%; object-fit: cover; }
+    .vision-caption {
+      position: absolute; bottom: 0; inset-x: 0; background: linear-gradient(transparent, rgba(0,0,0,0.75));
+      color: #fff; padding: 24px 12px 10px; font-size: 0.85rem; font-weight: 600;
+      display: flex; justify-content: space-between; align-items: center;
+    }
+
+    /* Lists & Tables */
+    .list-item {
+      display: flex; justify-content: space-between; align-items: center; gap: 10px;
+      padding: 10px 12px; border-radius: 10px; background: var(--surface-soft); margin-bottom: 8px;
+    }
+    .list-item.done span { text-decoration: line-through; opacity: 0.6; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+    th, td { padding: 10px 8px; border-bottom: 1px solid var(--border); text-align: left; }
+    th { color: var(--muted); font-weight: 600; }
+    input[type="checkbox"] { width: 18px; height: 18px; margin: 0; accent-color: var(--accent); cursor: pointer; }
+
+    /* Calendar */
+    .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; text-align: center; }
+    .cal-day-name { font-size: 0.78rem; font-weight: 700; color: var(--muted); padding: 6px 0; }
+    .cal-cell {
+      padding: 10px 4px; border-radius: 10px; border: 1px solid var(--border);
+      background: var(--bg); cursor: pointer; min-height: 54px; display: flex; flex-direction: column; align-items: center;
+    }
+    .cal-cell.selected { border-color: var(--accent); background: var(--accent-soft); font-weight: 700; }
+    .cal-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--accent); margin-top: 4px; }
+
+    /* Stats Row */
+    .stats-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 12px; margin-bottom: 18px; }
+    .stat-box {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
+      padding: 14px 16px; text-align: center;
+    }
+    .stat-val { font-size: 1.4rem; font-weight: 800; color: var(--accent); }
+    .stat-lbl { font-size: 0.8rem; color: var(--muted); margin-top: 2px; }
+  </style>
+</head>
+<body>
+
+  <!-- 4-DIGIT PIN LOCK -->
+  <div id="pin-screen">
+    <div class="pin-card">
+      <h2>Nhlanhla #27 & Beyond</h2>
+      <p style="color: var(--muted); font-size: 0.88rem; margin-top: 6px;">Enter your 4-digit PIN (Default: 2027)</p>
+      <div class="pin-dots">
+        <div class="pin-dot" id="dot-0"></div>
+        <div class="pin-dot" id="dot-1"></div>
+        <div class="pin-dot" id="dot-2"></div>
+        <div class="pin-dot" id="dot-3"></div>
+      </div>
+      <p id="pin-msg" style="color: var(--danger); font-size: 0.82rem; min-height: 18px;"></p>
+      <div class="pin-pad">
+        <button class="pin-btn" onclick="pressPin('1')">1</button>
+        <button class="pin-btn" onclick="pressPin('2')">2</button>
+        <button class="pin-btn" onclick="pressPin('3')">3</button>
+        <button class="pin-btn" onclick="pressPin('4')">4</button>
+        <button class="pin-btn" onclick="pressPin('5')">5</button>
+        <button class="pin-btn" onclick="pressPin('6')">6</button>
+        <button class="pin-btn" onclick="pressPin('7')">7</button>
+        <button class="pin-btn" onclick="pressPin('8')">8</button>
+        <button class="pin-btn" onclick="pressPin('9')">9</button>
+        <button class="pin-btn" onclick="clearPin()">C</button>
+        <button class="pin-btn" onclick="pressPin('0')">0</button>
+        <button class="pin-btn" onclick="lockApp()">🔒</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MAIN DASHBOARD -->
+  <div class="app-container" id="app">
+    <header>
+      <div class="brand">
+        <h1>Nhlanhla #27 & Beyond ✨</h1>
+        <p id="editable-mantra" contenteditable="true" onblur="saveMantra()">2027 Era: Disciplined, Published & Thriving at UP</p>
+      </div>
+      <div class="header-actions">
+        <div class="theme-dots" title="Switch Theme">
+          <div class="theme-dot" style="background:#52796f" onclick="setTheme('matcha')"></div>
+          <div class="theme-dot" style="background:#b56576" onclick="setTheme('blush')"></div>
+          <div class="theme-dot" style="background:#7f5539" onclick="setTheme('espresso')"></div>
+          <div class="theme-dot" style="background:#6d597a" onclick="setTheme('lavender')"></div>
+          <div class="theme-dot" style="background:#1b1f24" onclick="setTheme('midnight')"></div>
+        </div>
+        <button class="btn-soft" onclick="exportData()">Export Backup</button>
+        <button class="btn-soft" onclick="changePin()">Change PIN</button>
+        <button class="btn-soft" onclick="lockApp()">Lock</button>
+      </div>
+    </header>
+
+    <nav>
+      <button class="tab-btn active" onclick="switchTab('overview', this)">Overview & Vision</button>
+      <button class="tab-btn" onclick="switchTab('uni', this)">Uni Hub (UP 2027)</button>
+      <button class="tab-btn" onclick="switchTab('rebrand', this)">Rebrand & Habits</button>
+      <button class="tab-btn" onclick="switchTab('calendar', this)">2027 Calendar</button>
+      <button class="tab-btn" onclick="switchTab('journal', this)">Journal & Notes</button>
+    </nav>
+
+    <!-- TAB 1: OVERVIEW & VISION BOARD -->
+    <div id="tab-overview" class="tab-panel active">
+      <div class="stats-row">
+        <div class="stat-box"><div class="stat-val" id="stat-credits">0</div><div class="stat-lbl">2027 Credits Logged</div></div>
+        <div class="stat-box"><div class="stat-val" id="stat-due">0</div><div class="stat-lbl">Pending Assessments</div></div>
+        <div class="stat-box"><div class="stat-val" id="stat-tasks">0</div><div class="stat-lbl">Open Tasks</div></div>
+        <div class="stat-box"><div class="stat-val" id="stat-habits">0%</div><div class="stat-lbl">Weekly Habit Rate</div></div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title">Today's Top Priorities</span>
+            <span class="badge">Quick Focus</span>
+          </div>
+          <div style="display:flex; gap:8px; margin-bottom:10px;">
+            <input type="text" id="quick-task-input" placeholder="Add task (e.g., Submit PUB 210 draft)..." style="margin:0;">
+            <select id="quick-task-cat" style="width:130px; margin:0;">
+              <option value="Uni">Uni</option>
+              <option value="Rebrand">Rebrand</option>
+              <option value="Personal">Personal</option>
+            </select>
+            <button class="btn" onclick="addTask()">Add</button>
+          </div>
+          <div id="task-list"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title">2027 Quarter Pillars</span>
+            <span class="badge">Editable</span>
+          </div>
+          <textarea id="pillars-box" rows="7" placeholder="Q1: Settle into Hillcrest res & pass Semester 1 tests...&#10;Q2: Maintain 70%+ progression & build portfolio...&#10;Q3: Winter break reading & Substack essays...&#10;Q4: Finish 2nd year strong..." oninput="savePillars()"></textarea>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">2027 Vision Board</span>
+          <span class="badge">Pinterest URLs or Uploads</span>
+        </div>
+        <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap:10px; margin-bottom:14px;">
+          <input type="text" id="vision-url" placeholder="Paste image URL (or use file picker)..." style="margin:0;">
+          <input type="text" id="vision-caption" placeholder="Caption (e.g., Soft life & distinctions)" style="margin:0;">
+          <input type="file" id="vision-file" accept="image/*" style="margin:0; padding:7px;">
+          <button class="btn" onclick="addVisionItem()">Add to Board</button>
+        </div>
+        <div class="vision-grid" id="vision-grid"></div>
+      </div>
+    </div>
+
+    <!-- TAB 2: UNI HUB -->
+    <div id="tab-uni" class="tab-panel">
+      <div class="grid-2">
+        <!-- Module & Credit Tracker -->
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title">2027 Modules & Marks Tracker</span>
+            <span class="badge" id="credit-badge">0 Credits</span>
+          </div>
+          <div style="display:grid; grid-template-columns: 1fr 1fr 80px 80px auto; gap:8px; margin-bottom:10px;">
+            <input type="text" id="mod-code" placeholder="Code (PUB 210)" style="margin:0;">
+            <select id="mod-sem" style="margin:0;">
+              <option value="Sem 1">Sem 1</option>
+              <option value="Sem 2">Sem 2</option>
+            </select>
+            <input type="number" id="mod-credits" placeholder="Credits" style="margin:0;">
+            <input type="number" id="mod-mark" placeholder="Mark %" style="margin:0;">
+            <button class="btn" onclick="addModule()">+</button>
+          </div>
+          <table>
+            <thead><tr><th>Module</th><th>Term</th><th>Credits</th><th>Mark</th><th></th></tr></thead>
+            <tbody id="module-table"></tbody>
+          </table>
+        </div>
+
+        <!-- Assignments & Exam Countdown -->
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title">Assignments, Tests & Exams</span>
+            <span class="badge">Deadlines</span>
+          </div>
+          <div style="display:grid; grid-template-columns: 1fr 1fr 130px auto; gap:8px; margin-bottom:10px;">
+            <input type="text" id="exam-mod" placeholder="Module (INL 210)" style="margin:0;">
+            <input type="text" id="exam-title" placeholder="Test 1 / Essay" style="margin:0;">
+            <input type="date" id="exam-date" style="margin:0;">
+            <button class="btn" onclick="addAssessment()">+</button>
+          </div>
+          <div id="assessment-list"></div>
+        </div>
+      </div>
+
+      <!-- Weekly Lecture & Study Timetable -->
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">Weekly Lecture & Study Timetable</span>
+          <span class="badge">UP Campus / Hatfield</span>
+        </div>
+        <div style="display:grid; grid-template-columns: 120px 120px 1fr 1fr auto; gap:8px; margin-bottom:12px;">
+          <select id="tt-day" style="margin:0;">
+            <option>Monday</option><option>Tuesday</option><option>Wednesday</option><option>Thursday</option><option>Friday</option>
+          </select>
+          <input type="text" id="tt-time" placeholder="08:30 - 09:20" style="margin:0;">
+          <input type="text" id="tt-subject" placeholder="Module / Study Session" style="margin:0;">
+          <input type="text" id="tt-venue" placeholder="Venue (e.g., IT 4-4 / Library)" style="margin:0;">
+          <button class="btn" onclick="addTimetableSlot()">Add Slot</button>
+        </div>
+        <table>
+          <thead><tr><th>Day</th><th>Time</th><th>Class / Session</th><th>Venue</th><th></th></tr></thead>
+          <tbody id="timetable-body"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- TAB 3: REBRAND & HABITS -->
+    <div id="tab-rebrand" class="tab-panel">
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">Weekly Rebrand Habit Tracker</span>
+          <button class="btn-soft" onclick="resetWeekHabits()">Reset Week</button>
+        </div>
+        <div style="display:flex; gap:8px; margin-bottom:12px;">
+          <input type="text" id="habit-input" placeholder="New habit (e.g., 2L Water, Read 20 pages, No Doomscrolling)..." style="margin:0;">
+          <button class="btn" onclick="addHabit()">Add Habit</button>
+        </div>
+        <div style="overflow-x:auto;">
+          <table>
+            <thead>
+              <tr><th>Habit</th><th>Mon</th><th>Tue</th><th>Wed</th><th>Thu</th><th>Fri</th><th>Sat</th><th>Sun</th><th></th></tr>
+            </thead>
+            <tbody id="habit-table"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">Daily Rebrand Routine Blueprint</span>
+          <span class="badge">Auto-Saved</span>
+        </div>
+        <textarea id="routine-box" rows="8" placeholder="06:30 — Wake up, skincare, water & affirmation&#10;08:00 — Campus lectures & active notes&#10;14:00 — Library deep work (2 Pomodoro blocks)&#10;17:30 — Walk / gym & dinner&#10;20:00 — Reading, Substack writing & next-day prep" oninput="saveRoutine()"></textarea>
+      </div>
+    </div>
+
+    <!-- TAB 4: 2027 CALENDAR -->
+    <div id="tab-calendar" class="tab-panel">
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-header">
+            <button class="btn-soft" onclick="changeMonth(-1)">← Prev</button>
+            <span class="card-title" id="cal-month-label">January 2027</span>
+            <button class="btn-soft" onclick="changeMonth(1)">Next →</button>
+          </div>
+          <div class="cal-grid" id="cal-grid"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title" id="selected-date-label">Events for 2027-01-01</span>
+            <span class="badge">2027 Schedule</span>
+          </div>
+          <div style="display:flex; gap:8px; margin-bottom:12px;">
+            <input type="text" id="cal-event-input" placeholder="Add event (e.g., UP Semester 1 Starts, Res Move-in)..." style="margin:0;">
+            <button class="btn" onclick="addCalEvent()">Add</button>
+          </div>
+          <div id="cal-event-list"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 5: JOURNAL & NOTES -->
+    <div id="tab-journal" class="tab-panel">
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title">Daily Reflection Journal</span>
+            <span class="badge">Private</span>
+          </div>
+          <input type="date" id="journal-date">
+          <textarea id="journal-text" rows="5" placeholder="What went well today? What am I grateful for? How did I show up for my 2027 self?"></textarea>
+          <button class="btn" onclick="saveJournalEntry()">Save Entry</button>
+          <div id="journal-entries" style="margin-top:16px;"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title">Brain Dump & Writing Scratchpad</span>
+            <span class="badge">Auto-Saved</span>
+          </div>
+          <textarea id="scratchpad-box" rows="15" placeholder="Draft Substack essay ideas, book quotes, NSFAS/res checklists, or budget notes..." oninput="saveScratchpad()"></textarea>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'nhlanhla_2027_uni_os_v1';
+    let state = JSON.parse(localStorage.getItem(STORAGE_KEY)) || {
+      pin: '2027',
+      theme: 'matcha',
+      mantra: '2027 Era: Disciplined, Published & Thriving at UP',
+      pillars: '',
+      routine: '',
+      scratchpad: '',
+      vision: [
+        { url: 'https://unsplash.com', caption: 'Academic Distinction & Focus' },
+        { url: 'https://unsplash.com', caption: 'Read & Write Consistently' },
+        { url: 'https://unsplash.com', caption: 'Mindful Rebrand & Wellness' }
+      ],
+      tasks: [
+        { text: 'Check UP 2027 academic calendar & module registration', cat: 'Uni', done: false },
+        { text: 'Set up weekly study blocks', cat: 'Rebrand', done: false }
+      ],
+      modules: [
+        { code: 'PUB 210', sem: 'Sem 1', credits: 20, mark: 75 },
+        { code: 'INL 210', sem: 'Sem 1', credits: 20, mark: 72 }
+      ],
+      assessments: [],
+      timetable: [
+        { day: 'Monday', time: '08:30 - 09:20', subject: 'Lecture Block', venue: 'Hatfield Campus' }
+      ],
+      habits: [
+        { name: 'Morning Routine & Skincare', days: [false,false,false,false,false,false,false] },
+        { name: '2 Hours Focused Uni Study', days: [false,false,false,false,false,false,false] },
+        { name: 'Read / Write 20 Mins', days: [false,false,false,false,false,false,false] }
+      ],
+      calEvents: {
+        '2027-01-29': ['Milk and Cookies Festival 2027']
+      },
+      journal: []
+    };
+
+    function save() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      updateStats();
+    }
+
+    // PIN Logic
+    let enteredPin = '';
+    function pressPin(num) {
+      if (enteredPin.length < 4) {
+        enteredPin += num;
+        updatePinDots();
+        if (enteredPin.length === 4) {
+          if (enteredPin === state.pin) {
+            document.getElementById('pin-screen').style.display = 'none';
+            document.getElementById('app').style.display = 'block';
+            enteredPin = '';
+            updatePinDots();
+          } else {
+            document.getElementById('pin-msg').textContent = 'Incorrect PIN. Try again.';
+            setTimeout(() => { enteredPin = ''; updatePinDots(); document.getElementById('pin-msg').textContent = ''; }, 700);
+          }
+        }
+      }
+    }
+    function clearPin() { enteredPin = ''; updatePinDots(); }
+    function updatePinDots() {
+      for (let i = 0; i < 4; i++) {
+        document.getElementById('dot-' + i).classList.toggle('filled', i < enteredPin.length);
+      }
+    }
+    function lockApp() {
+      enteredPin = ''; updatePinDots();
+      document.getElementById('app').style.display = 'none';
+      document.getElementById('pin-screen').style.display = 'flex';
+    }
+    function changePin() {
+      const np = prompt('Enter a new 4-digit PIN:');
+      if (np && /^\d{4}$/.test(np)) { state.pin = np; save(); alert('PIN updated!'); }
+      else if (np) { alert('Please enter exactly 4 numbers.'); }
+    }
+
+    // Theme & Tabs
+    function setTheme(t) {
+      state.theme = t;
+      document.documentElement.setAttribute('data-theme', t === 'matcha' ? '' : t);
+      save();
+    }
+    function switchTab(id, btn) {
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      document.getElementById('tab-' + id).classList.add('active');
+      btn.classList.add('active');
+    }
+
+    // Text Saves
+    function saveMantra() { state.mantra = document.getElementById('editable-mantra').innerText; save(); }
+    function savePillars() { state.pillars = document.getElementById('pillars-box').value; save(); }
+    function saveRoutine() { state.routine = document.getElementById('routine-box').value; save(); }
+    function saveScratchpad() { state.scratchpad = document.getElementById('scratchpad-box').value; save(); }
+
+    // Tasks
+    function renderTasks() {
+      const el = document.getElementById('task-list');
+      el.innerHTML = state.tasks.map((t, i) => `
+        <div class="list-item ${t.done ? 'done' : ''}">
+          <div style="display:flex; align-items:center; gap:10px;">
+            <input type="checkbox" ${t.done ? 'checked' : ''} onchange="toggleTask(${i})">
+            <span><strong>[${t.cat}]</strong> ${t.text}</span>
+          </div>
+          <button class="btn-danger" onclick="delTask(${i})">✕</button>
+        </div>
+      `).join('');
+    }
+    function addTask() {
+      const inp = document.getElementById('quick-task-input');
+      if (!inp.value.trim()) return;
+      state.tasks.unshift({ text: inp.value.trim(), cat: document.getElementById('quick-task-cat').value, done: false });
+      inp.value = ''; renderTasks(); save();
+    }
+    function toggleTask(i) { state.tasks[i].done = !state.tasks[i].done; renderTasks(); save(); }
+    function delTask(i) { state.tasks.splice(i, 1); renderTasks(); save(); }
+
+    // Vision Board
+    function renderVision() {
+      document.getElementById('vision-grid').innerHTML = state.vision.map((v, i) => `
+        <div class="vision-item">
+          <img src="${v.url}" alt="Vision">
+          <div class="vision-caption">
+            <span>${v.caption}</span>
+            <button onclick="delVision(${i})" style="background:none;border:none;color:#fff;cursor:pointer;">✕</button>
+          </div>
+        </div>
+      `).join('');
+    }
+    function addVisionItem() {
+      const urlInp = document.getElementById('vision-url');
+      const capInp = document.getElementById('vision-caption');
+      const fileInp = document.getElementById('vision-file');
+      const caption = capInp.value.trim() || '2027 Goal';
+      if (fileInp.files && fileInp.files[0]) {
+        const reader = new FileReader();
+        reader.onload = e => {
+          state.vision.unshift({ url: e.target.result, caption });
+          fileInp.value = ''; capInp.value = ''; renderVision(); save();
+        };
+        reader.readAsDataURL(fileInp.files[0]);
+      } else if (urlInp.value.trim()) {
+        state.vision.unshift({ url: urlInp.value.trim(), caption });
+        urlInp.value = ''; capInp.value = ''; renderVision(); save();
+      }
+    }
+    function delVision(i) { state.vision.splice(i, 1); renderVision(); save(); }
+
+    // Uni Hub: Modules
+    function renderModules() {
+      let totalCreds = 0;
+      document.getElementById('module-table').innerHTML = state.modules.map((m, i) => {
+        totalCreds += Number(m.credits || 0);
+        return `<tr>
+          <td><strong>${m.code}</strong></td>
+          <td>${m.sem}</td>
+          <td>${m.credits}</td>
+          <td>${m.mark ? m.mark + '%' : '-'}</td>
+          <td><button class="btn-danger" onclick="delModule(${i})">✕</button></td>
+        </tr>`;
+      }).join('');
+      document.getElementById('credit-badge').textContent = totalCreds + ' Credits';
+    }
+    function addModule() {
+      const code = document.getElementById('mod-code').value.trim();
+      if (!code) return;
+      state.modules.push({
+        code,
+        sem: document.getElementById('mod-sem').value,
+        credits: Number(document.getElementById('mod-credits').value) || 0,
+        mark: document.getElementById('mod-mark').value
+      });
+      document.getElementById('mod-code').value = '';
+      document.getElementById('mod-credits').value = '';
+      document.getElementById('mod-mark').value = '';
+      renderModules(); save();
+    }
+    function delModule(i) { state.modules.splice(i, 1); renderModules(); save(); }
+
+    // Uni Hub: Assessments
+    function renderAssessments() {
+      state.assessments.sort((a, b) => a.date.localeCompare(b.date));
+      document.getElementById('assessment-list').innerHTML = state.assessments.map((a, i) => `
+        <div class="list-item ${a.done ? 'done' : ''}">
+          <div style="display:flex; align-items:center; gap:10px;">
+            <input type="checkbox" ${a.done ? 'checked' : ''} onchange="toggleAssessment(${i})">
+            <span><strong>${a.mod}</strong> — ${a.title} <small style="color:var(--muted)">(${a.date})</small></span>
+          </div>
+          <button class="btn-danger" onclick="delAssessment(${i})">✕</button>
+        </div>
+      `).join('');
+    }
+    function addAssessment() {
+      const mod = document.getElementById('exam-mod').value.trim();
+      const title = document.getElementById('exam-title').value.trim();
+      const date = document.getElementById('exam-date').value;
+      if (!mod || !title || !date) return;
+      state.assessments.push({ mod, title, date, done: false });
+      document.getElementById('exam-mod').value = '';
+      document.getElementById('exam-title').value = '';
+      renderAssessments(); save();
+    }
+    function toggleAssessment(i) { state.assessments[i].done = !state.assessments[i].done; renderAssessments(); save(); }
+    function delAssessment(i) { state.assessments.splice(i, 1); renderAssessments(); save(); }
+
+    // Uni Hub: Timetable
+    function renderTimetable() {
+      const order = { Monday: 1, Tuesday: 2, Wednesday: 3, Thursday: 4, Friday: 5 };
+      state.timetable.sort((a, b) => (order[a.day] - order[b.day]) || a.time.localeCompare(b.time));
+      document.getElementById('timetable-body').innerHTML = state.timetable.map((s, i) => `
+        <tr>
+          <td><strong>${s.day}</strong></td>
+          <td>${s.time}</td>
+          <td>${s.subject}</td>
+          <td>${s.venue}</td>
+          <td><button class="btn-danger" onclick="delTimetable(${i})">✕</button></td>
+        </tr>
+      `).join('');
+    }
+    function addTimetableSlot() {
+      const subject = document.getElementById('tt-subject').value.trim();
+      if (!subject) return;
+      state.timetable.push({
+        day: document.getElementById('tt-day').value,
+        time: document.getElementById('tt-time').value.trim() || 'TBD',
+        subject,
+        venue: document.getElementById('tt-venue').value.trim() || 'Campus'
+      });
+      document.getElementById('tt-time').value = '';
+      document.getElementById('tt-subject').value = '';
+      document.getElementById('tt-venue').value = '';
+      renderTimetable(); save();
+    }
+    function delTimetable(i) { state.timetable.splice(i, 1); renderTimetable(); save(); }
+
+    // Habits
+    function renderHabits() {
+      document.getElementById('habit-table').innerHTML = state.habits.map((h, hi) => `
+        <tr>
+          <td><strong>${h.name}</strong></td>
+          ${h.days.map((d, di) => `<td><input type="checkbox" ${d ? 'checked' : ''} onchange="toggleHabit(${hi},${di})"></td>`).join('')}
+          <td><button class="btn-danger" onclick="delHabit(${hi})">✕</button></td>
+        </tr>
+      `).join('');
+    }
+    function addHabit() {
+      const inp = document.getElementById('habit-input');
+      if (!inp.value.trim()) return;
+      state.habits.push({ name: inp.value.trim(), days: [false,false,false,false,false,false,false] });
+      inp.value = ''; renderHabits(); save();
+    }
+    function toggleHabit(hi, di) { state.habits[hi].days[di] = !state.habits[hi].days[di]; save(); }
+    function delHabit(hi) { state.habits.splice(hi, 1); renderHabits(); save(); }
+    function resetWeekHabits() { state.habits.forEach(h => h.days = [false,false,false,false,false,false,false]); renderHabits(); save(); }
+
+    // 2027 Calendar
+    let currentMonth = 0; // Jan 2027
+    let selectedDate = '2027-01-01';
+    const months = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+    function renderCalendar() {
+      document.getElementById('cal-month-label').textContent = `${months[currentMonth]} 2027`;
+      const grid = document.getElementById('cal-grid');
+      const dayNames = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+      let html = dayNames.map(d => `<div class="cal-day-name">${d}</div>`).join('');
+      const firstDay = new Date(2027, currentMonth, 1).getDay();
+      const daysInMonth = new Date(2027, currentMonth + 1, 0).getDate();
+      for (let i = 0; i < firstDay; i++) html += `<div></div>`;
+      for (let d = 1; d <= daysInMonth; d++) {
+        const iso = `2027-${String(currentMonth + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+        const hasEvents = state.calEvents[iso] && state.calEvents[iso].length > 0;
+        html += `<div class="cal-cell ${iso === selectedDate ? 'selected' : ''}" onclick="selectDate('${iso}')">
+          <span>${d}</span>
+          ${hasEvents ? '<div class="cal-dot"></div>' : ''}
+        </div>`;
+      }
+      grid.innerHTML = html;
+      renderCalEvents();
+    }
+    function changeMonth(delta) {
+      currentMonth = (currentMonth + delta + 12) % 12;
+      renderCalendar();
+    }
+    function selectDate(iso) { selectedDate = iso; renderCalendar(); }
+    function renderCalEvents() {
+      document.getElementById('selected-date-label').textContent = `Events for ${selectedDate}`;
+      const evs = state.calEvents[selectedDate] || [];
+      document.getElementById('cal-event-list').innerHTML = evs.length
+        ? evs.map((e, i) => `<div class="list-item"><span>${e}</span><button class="btn-danger" onclick="delCalEvent(${i})">✕</button></div>`).join('')
+        : '<p style="color:var(--muted); font-size:0.88rem;">No events scheduled for this day.</p>';
+    }
+    function addCalEvent() {
+      const inp = document.getElementById('cal-event-input');
+      if (!inp.value.trim()) return;
+      if (!state.calEvents[selectedDate]) state.calEvents[selectedDate] = [];
+      state.calEvents[selectedDate].push(inp.value.trim());
+      inp.value = ''; renderCalendar(); save();
+    }
+    function delCalEvent(i) {
+      state.calEvents[selectedDate].splice(i, 1);
+      renderCalendar(); save();
+    }
+
+    // Journal
+    function renderJournal() {
+      document.getElementById('journal-entries').innerHTML = state.journal.map((j, i) => `
+        <div class="list-item" style="flex-direction:column; align-items:flex-start;">
+          <div style="display:flex; justify-content:space-between; width:100%;">
+            <strong>${j.date}</strong>
+            <button class="btn-danger" onclick="delJournal(${i})">✕</button>
+          </div>
+          <p style="font-size:0.9rem; margin-top:4px; white-space:pre-wrap;">${j.text}</p>
+        </div>
+      `).join('');
+    }
+    function saveJournalEntry() {
+      const date = document.getElementById('journal-date').value || '2027-01-01';
+      const text = document.getElementById('journal-text').value.trim();
+      if (!text) return;
+      state.journal.unshift({ date, text });
+      document.getElementById('journal-text').value = '';
+      renderJournal(); save();
+    }
+    function delJournal(i) { state.journal.splice(i, 1); renderJournal(); save(); }
+
+    // Stats & Export
+    function updateStats() {
+      const creds = state.modules.reduce((sum, m) => sum + Number(m.credits || 0), 0);
+      const due = state.assessments.filter(a => !a.done).length;
+      const openTasks = state.tasks.filter(t => !t.done).length;
+      const totalChecks = state.habits.length * 7;
+      const doneChecks = state.habits.reduce((sum, h) => sum + h.days.filter(Boolean).length, 0);
+      document.getElementById('stat-credits').textContent = creds;
+      document.getElementById('stat-due').textContent = due;
+      document.getElementById('stat-tasks').textContent = openTasks;
+      document.getElementById('stat-habits').textContent = totalChecks ? Math.round((doneChecks / totalChecks) * 100) + '%' : '0%';
+    }
+    function exportData() {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'nhlanhla-2027-backup.json';
+      a.click();
+    }
+
+    // Init
+    setTheme(state.theme);
+    document.getElementById('editable-mantra').innerText = state.mantra;
+    document.getElementById('pillars-box').value = state.pillars;
+    document.getElementById('routine-box').value = state.routine;
+    document.getElementById('scratchpad-box').value = state.scratchpad;
+    document.getElementById('journal-date').value = '2027-01-01';
+    renderTasks(); renderVision(); renderModules(); renderAssessments();
+    renderTimetable(); renderHabits(); renderCalendar(); renderJournal(); updateStats();
+  </script>
+</body>
+</html>
